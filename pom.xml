@@ -6,6 +6,8 @@
     <version>0.0.1-SNAPSHOT</version>
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <groovy.version>4.0.32</groovy.version>
+        <maven.compiler.release>25</maven.compiler.release>
     </properties>
     <parent>
         <groupId>org.springframework.boot</groupId>
@@ -87,7 +89,7 @@
         <dependency>
             <groupId>org.apache.groovy</groupId>
             <artifactId>groovy-all</artifactId>
-            <version>4.0.24</version>
+            <version>4.0.32</version>
             <type>pom</type>
         </dependency>
     </dependencies>
