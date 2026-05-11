@@ -1,12 +1,10 @@
 package com.nurkiewicz.download
 
 import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc
+import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.test.context.ActiveProfiles
-import org.springframework.test.context.ContextConfiguration
-import org.springframework.test.context.web.WebAppConfiguration
 import org.springframework.test.web.servlet.MockMvc
-import org.springframework.test.web.servlet.setup.MockMvcBuilders
-import org.springframework.web.context.WebApplicationContext
 import spock.lang.Specification
 
 import java.time.Instant
@@ -19,25 +17,23 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.head
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*
 
-@WebAppConfiguration
-@ContextConfiguration(classes = [MainApplication])
+@SpringBootTest
+@AutoConfigureMockMvc
 @ActiveProfiles("test")
 class DownloadControllerSpec extends Specification {
 
+	@Autowired
 	private MockMvc mockMvc
 
-	private static final String TEXT_FILE = '/download/' + FileExamples.TXT_FILE_UUID + '/file.txt';
-
-	@Autowired
-	public void setWebApplicationContext(WebApplicationContext wac) {
-		mockMvc = MockMvcBuilders.webAppContextSetup(wac).build()
+	private String getTextFile() {
+		return '/download/' + FileExamples.TXT_FILE_UUID + '/file.txt'
 	}
 
 	def 'should return bytes of existing file'() {
 		expect:
 			mockMvc
 					.perform(
-						get(TEXT_FILE))
+						get(getTextFile()))
 					.andExpect(status().isOk())
 					.andExpect(content().string("foobar"))
 	}
@@ -55,7 +51,7 @@ class DownloadControllerSpec extends Specification {
 		expect:
 			mockMvc
 					.perform(
-						get(TEXT_FILE))
+						get(getTextFile()))
 					.andExpect(
 						status().isOk())
 		}
@@ -64,7 +60,7 @@ class DownloadControllerSpec extends Specification {
 		expect:
 			mockMvc
 					.perform(
-						get(TEXT_FILE)
+						get(getTextFile())
 								.header(IF_NONE_MATCH, '"WHATEVER"'))
 					.andExpect(
 						status().isOk())
@@ -76,7 +72,7 @@ class DownloadControllerSpec extends Specification {
 		expect:
 			mockMvc
 					.perform(
-						get(TEXT_FILE)
+						get(getTextFile())
 								.header(IF_NONE_MATCH, etag))
 					.andExpect(
 						status().isNotModified())
@@ -91,7 +87,7 @@ class DownloadControllerSpec extends Specification {
 		expect:
 			mockMvc
 					.perform(
-					get(TEXT_FILE)
+					get(getTextFile())
 							.header(IF_MODIFIED_SINCE, dateHeader))
 					.andExpect(
 							status().isNotModified())
@@ -104,7 +100,7 @@ class DownloadControllerSpec extends Specification {
 		expect:
 			mockMvc
 					.perform(
-					get(TEXT_FILE)
+					get(getTextFile())
 							.header(IF_MODIFIED_SINCE, dateHeader))
 					.andExpect(
 							status().isNotModified())
@@ -117,7 +113,7 @@ class DownloadControllerSpec extends Specification {
 		expect:
 			mockMvc
 					.perform(
-					get(TEXT_FILE)
+					get(getTextFile())
 							.header(IF_MODIFIED_SINCE, dateHeader))
 					.andExpect(
 							status().isOk())
@@ -127,7 +123,7 @@ class DownloadControllerSpec extends Specification {
 		expect:
 			mockMvc
 					.perform(
-						head(TEXT_FILE))
+						head(getTextFile()))
 					.andExpect(
 							status().isOk())
 					.andExpect(
@@ -138,7 +134,7 @@ class DownloadControllerSpec extends Specification {
 		expect:
 			mockMvc
 				.perform(
-					head(TEXT_FILE)
+					head(getTextFile())
 							.header(IF_NONE_MATCH, FileExamples.TXT_FILE.getEtag()))
 				.andExpect(
 					status().isNotModified())
@@ -150,7 +146,7 @@ class DownloadControllerSpec extends Specification {
 		expect:
 			mockMvc
 					.perform(
-					head(TEXT_FILE))
+					head(getTextFile()))
 					.andExpect(
 					status().isOk())
 					.andExpect(
@@ -161,7 +157,7 @@ class DownloadControllerSpec extends Specification {
 		expect:
 			mockMvc
 					.perform(
-					head(TEXT_FILE))
+					head(getTextFile()))
 					.andExpect(
 					status().isOk())
 					.andExpect(
