@@ -25,13 +25,15 @@ class DownloadControllerSpec extends Specification {
 	@Autowired
 	private MockMvc mockMvc
 
-	private static final String TEXT_FILE = '/download/' + FileExamples.TXT_FILE_UUID + '/file.txt';
+	private String getTextFile() {
+		return '/download/' + FileExamples.TXT_FILE_UUID + '/file.txt'
+	}
 
 	def 'should return bytes of existing file'() {
 		expect:
 			mockMvc
 					.perform(
-						get(TEXT_FILE))
+						get(getTextFile()))
 					.andExpect(status().isOk())
 					.andExpect(content().string("foobar"))
 	}
@@ -49,7 +51,7 @@ class DownloadControllerSpec extends Specification {
 		expect:
 			mockMvc
 					.perform(
-						get(TEXT_FILE))
+						get(getTextFile()))
 					.andExpect(
 						status().isOk())
 		}
@@ -58,7 +60,7 @@ class DownloadControllerSpec extends Specification {
 		expect:
 			mockMvc
 					.perform(
-						get(TEXT_FILE)
+						get(getTextFile())
 								.header(IF_NONE_MATCH, '"WHATEVER"'))
 					.andExpect(
 						status().isOk())
@@ -70,7 +72,7 @@ class DownloadControllerSpec extends Specification {
 		expect:
 			mockMvc
 					.perform(
-						get(TEXT_FILE)
+						get(getTextFile())
 								.header(IF_NONE_MATCH, etag))
 					.andExpect(
 						status().isNotModified())
@@ -85,7 +87,7 @@ class DownloadControllerSpec extends Specification {
 		expect:
 			mockMvc
 					.perform(
-					get(TEXT_FILE)
+					get(getTextFile())
 							.header(IF_MODIFIED_SINCE, dateHeader))
 					.andExpect(
 							status().isNotModified())
@@ -98,7 +100,7 @@ class DownloadControllerSpec extends Specification {
 		expect:
 			mockMvc
 					.perform(
-					get(TEXT_FILE)
+					get(getTextFile())
 							.header(IF_MODIFIED_SINCE, dateHeader))
 					.andExpect(
 							status().isNotModified())
@@ -111,7 +113,7 @@ class DownloadControllerSpec extends Specification {
 		expect:
 			mockMvc
 					.perform(
-					get(TEXT_FILE)
+					get(getTextFile())
 							.header(IF_MODIFIED_SINCE, dateHeader))
 					.andExpect(
 							status().isOk())
@@ -121,7 +123,7 @@ class DownloadControllerSpec extends Specification {
 		expect:
 			mockMvc
 					.perform(
-						head(TEXT_FILE))
+						head(getTextFile()))
 					.andExpect(
 							status().isOk())
 					.andExpect(
@@ -132,7 +134,7 @@ class DownloadControllerSpec extends Specification {
 		expect:
 			mockMvc
 				.perform(
-					head(TEXT_FILE)
+					head(getTextFile())
 							.header(IF_NONE_MATCH, FileExamples.TXT_FILE.getEtag()))
 				.andExpect(
 					status().isNotModified())
@@ -144,7 +146,7 @@ class DownloadControllerSpec extends Specification {
 		expect:
 			mockMvc
 					.perform(
-					head(TEXT_FILE))
+					head(getTextFile()))
 					.andExpect(
 					status().isOk())
 					.andExpect(
@@ -155,7 +157,7 @@ class DownloadControllerSpec extends Specification {
 		expect:
 			mockMvc
 					.perform(
-					head(TEXT_FILE))
+					head(getTextFile()))
 					.andExpect(
 					status().isOk())
 					.andExpect(
